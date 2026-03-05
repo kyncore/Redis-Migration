@@ -1,0 +1,30 @@
+networks:
+  backend:
+    driver: bridge
+    attachable: true
+    external: true
+services:
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+    networks:
+      backend: {}
+
+  php_app:
+    build: Php/.
+    image: php_app:latest
+    container_name: php_app
+    depends_on:
+      - redis
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_USER: eccube_db_user
+      MYSQL_PASSWORD: password
+      MYSQL_DB: fukui_stg_db
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    # command: php migration.php
+    command: ["tail", "-f", "/dev/null"]
+    networks:
+      backend: {}

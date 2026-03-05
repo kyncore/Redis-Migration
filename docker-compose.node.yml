@@ -1,0 +1,29 @@
+networks:
+  backend:
+    driver: bridge
+    attachable: true
+    external: true
+services:
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+    networks:
+      backend: {}
+
+  node_app:
+    build: Node/.
+    image: node_app:latest
+    container_name: node_app
+    depends_on:
+      - redis
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_USER: eccube_db_user
+      MYSQL_PASSWORD: password
+      MYSQL_DB: fukui_stg_db
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    command: node migrate.js
+    networks:
+      backend: {}
